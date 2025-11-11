@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgroGest — Parcelas</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; margin:2rem;}
+    h1{margin-bottom:0.5rem}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start}
+    table{width:100%; border-collapse:collapse}
+    th,td{border:1px solid #ddd; padding:.5rem; text-align:left}
+    th{background:#f3f3f3}
+    input,button{padding:.5rem;}
+    form{display:grid; gap:.5rem; max-width:420px;}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:.5rem}
+  </style>
+  <!-- Nota: se usan textos ASCII para evitar problemas de codificacion en Windows -->
+  <!-- La API espera estar disponible en http://127.0.0.1:8080 -->
+  <!-- Si el navegador bloquea por CORS, habilitar CORS en el servidor (ver server.cpp) -->
+</head>
+<body>
+  <h1>AgroGest — Parcelas</h1>
+  <div class="grid">
+    <section>
+      <h2>Listado</h2>
+      <table id="tabla">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Semilla</th><th>Fecha</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Nueva parcela</h2>
+      <form id="fnew">
+        <input name="nombre" placeholder="Nombre" required />
+        <input name="semilla" placeholder="Semilla" required />
+        <div class="row">
+          <input name="dia" type="number" min="1" max="31" placeholder="Dia" required />
+          <input name="mes" type="number" min="1" max="12" placeholder="Mes" required />
+        </div>
+        <input name="anio" type="number" min="1900" max="2100" placeholder="Anio" required />
+        <button>Crear</button>
+      </form>
+      <p id="msg"></p>
+    </section>
+  </div>
+
+<script>
+const API = 'http://127.0.0.1:8080';
+
+async function listar(){
+  try {
+    const res = await fetch(`${API}/parcelas`);
+    const data = await res.json();
+    const tb = document.querySelector('#tabla tbody');
+    tb.innerHTML = '';
+    for(const p of data){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${p.id}</td><td>${p.nombre}</td><td>${p.semilla}</td><td>${p.fecha}</td>
+        <td><button data-id="${p.id}">Eliminar</button></td>`;
+      tr.querySelector('button').onclick = async (e)=>{
+        const id = e.target.dataset.id;
+        if(!confirm('Eliminar parcela '+id+'?')) return;
+        await fetch(`${API}/parcelas/${id}`, {method:'DELETE'});
+        listar();
+      };
+      tb.appendChild(tr);
+    }
+  } catch (e) {
+    document.querySelector('#tabla tbody').innerHTML = '<tr><td colspan="5">No se pudo cargar. Verifique que el servidor esta activo.</td></tr>';
+  }
+}
+
+async function crear(e){
+  e.preventDefault();
+  const f = e.target;
+  const d = String(f.dia.value).padStart(2,'0');
+  const m = String(f.mes.value).padStart(2,'0');
+  const a = String(f.anio.value).padStart(4,'0');
+  const fecha = `${a}-${m}-${d}`;
+  const payload = { nombre: f.nombre.value, semilla: f.semilla.value, fecha };
+  const res = await fetch(`${API}/parcelas`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if(res.ok){ f.reset(); document.getElementById('msg').textContent='Creada.'; listar(); }
+  else { document.getElementById('msg').textContent='Error creando'; }
+}
+
+document.getElementById('fnew').addEventListener('submit', crear);
+listar();
+</script>
+</body>
+</html>
+
