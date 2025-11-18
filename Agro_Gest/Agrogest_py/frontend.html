@@ -5,327 +5,399 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AgroGest — Gestión de Parcelas</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
   <style>
     :root {
       --verde-claro: #e8f5e8;
       --verde-medio: #a8d5a2;
-      --verde-oscuro: #5d9c5a;
+      --verde-oscuro: #2f6b3b;
+      --verde-oscuro2: #255231;
       --marron-claro: #f5e8d9;
       --marron-medio: #d7b899;
       --marron-oscuro: #8d6b4f;
       --blanco: #ffffff;
-      --texto-oscuro: #2d4a2d;
-      --sombra: rgba(93, 156, 90, 0.1);
+      --texto-oscuro: #1f2b22;
+      --sombra: rgba(0, 0, 0, 0.08);
+      --error: #e74c3c;
+      --exito: #2ecc71;
     }
 
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, var(--verde-claro) 0%, var(--marron-claro) 100%);
       min-height: 100vh;
-      padding: 2rem;
+      background: radial-gradient(circle at top left, #f3f9f3 0, #fdfbf7 40%, #f7efe7 100%);
       color: var(--texto-oscuro);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
     }
 
     .container {
-      max-width: 1400px;
+      width: 100%;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
     .header {
       text-align: center;
-      margin-bottom: 3rem;
-      padding: 2rem;
-      background: var(--blanco);
-      border-radius: 20px;
-      box-shadow: 0 8px 32px var(--sombra);
-      border: 1px solid var(--verde-medio);
+      margin-bottom: 2rem;
     }
 
     .header h1 {
+      font-size: 2.4rem;
       color: var(--verde-oscuro);
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
     }
 
     .header h1 i {
-      color: var(--marron-oscuro);
+      padding: 0.35rem 0.5rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--verde-oscuro), var(--marron-oscuro));
+      color: var(--blanco);
     }
 
     .header p {
-      color: var(--marron-oscuro);
-      font-size: 1.1rem;
-      opacity: 0.8;
+      font-size: 1rem;
+      color: #546a55;
     }
 
-    .grid {
+    .stats {
       display: grid;
-      grid-template-columns: 1fr 400px;
-      gap: 2rem;
-      align-items: start;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--blanco);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 10px 30px var(--sombra);
+      border: 1px solid #e1efe1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #6b7b6e;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-number {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--verde-oscuro);
+    }
+
+    .stat-extra {
+      font-size: 0.8rem;
+      color: #8b8f7e;
+    }
+
+    .grid-main {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .grid-main {
+        grid-template-columns: 3fr 2fr;
+        align-items: flex-start;
+      }
     }
 
     .card {
       background: var(--blanco);
       border-radius: 20px;
-      padding: 2rem;
-      box-shadow: 0 8px 32px var(--sombra);
-      border: 1px solid var(--verde-medio);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      padding: 1.5rem 1.75rem;
+      box-shadow: 0 15px 40px var(--sombra);
+      border: 1px solid #e1efe1;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(168, 213, 162, 0.18), transparent 60%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
     }
 
     .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 40px var(--sombra);
+      transform: translateY(-4px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
     }
 
     .card h2 {
-      color: var(--verde-oscuro);
-      margin-bottom: 1.5rem;
+      color: var(--verde-oscuro2);
+      margin-bottom: 1.25rem;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 1.4rem;
+      gap: 0.6rem;
+      font-size: 1.35rem;
     }
 
     .card h2 i {
-      color: var(--marron-medio);
+      background: rgba(168, 213, 162, 0.25);
+      padding: 0.5rem;
+      border-radius: 999px;
     }
 
-    /* Tabla de parcelas */
     .table-container {
+      width: 100%;
       overflow-x: auto;
-      border-radius: 15px;
-      border: 1px solid var(--verde-medio);
+      border-radius: 14px;
+      border: 1px solid #e3eee2;
+      background: #f9fcf8;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 600px;
+      min-width: 500px;
     }
 
-    th {
-      background: linear-gradient(135deg, var(--verde-medio), var(--verde-oscuro));
+    thead {
+      background: linear-gradient(135deg, rgba(47, 107, 59, 0.96), rgba(141, 107, 79, 0.95));
       color: var(--blanco);
-      padding: 1rem;
+    }
+
+    th, td {
+      padding: 0.85rem 0.9rem;
       text-align: left;
-      font-weight: 600;
+      font-size: 0.9rem;
     }
 
     th:first-child {
-      border-top-left-radius: 15px;
+      border-top-left-radius: 14px;
     }
 
     th:last-child {
-      border-top-right-radius: 15px;
+      border-top-right-radius: 14px;
     }
 
-    td {
-      padding: 1rem;
-      border-bottom: 1px solid var(--verde-claro);
-      background: var(--blanco);
+    tbody tr:nth-child(even) {
+      background: #f4faf3;
     }
 
-    tr:hover td {
-      background: var(--verde-claro);
+    tbody tr:nth-child(odd) {
+      background: #ffffff;
     }
 
-    /* Formulario */
+    tbody tr:hover {
+      background: #eef7ed;
+    }
+
+    td:last-child {
+      white-space: nowrap;
+    }
+
+    .tag-semilla {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: #ecf7ec;
+      font-size: 0.8rem;
+      color: #34523b;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 1.5rem !important;
+      color: #7d8b7d;
+      font-style: italic;
+    }
+
     .form-group {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
 
     label {
       display: block;
-      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: #4a5d4a;
+    }
+
+    label i {
       color: var(--verde-oscuro);
-      font-weight: 600;
     }
 
-    input {
+    input[type="text"],
+    input[type="number"] {
       width: 100%;
-      padding: 0.75rem 1rem;
-      border: 2px solid var(--verde-medio);
-      border-radius: 12px;
-      font-size: 1rem;
-      transition: all 0.3s ease;
-      background: var(--blanco);
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid #d7e4d6;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fbfdfb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
-    input:focus {
-      outline: none;
+    input[type="text"]:focus,
+    input[type="number"]:focus {
       border-color: var(--verde-oscuro);
-      box-shadow: 0 0 0 3px rgba(93, 156, 90, 0.1);
+      box-shadow: 0 0 0 3px rgba(168, 213, 162, 0.35);
+      background: #ffffff;
     }
 
     .row-inputs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 1rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
     }
 
     .btn {
       background: linear-gradient(135deg, var(--verde-oscuro), var(--marron-oscuro));
       color: var(--blanco);
       border: none;
-      padding: 0.75rem 2rem;
-      border-radius: 12px;
-      font-size: 1rem;
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      width: 100%;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(47, 107, 59, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(93, 156, 90, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(47, 107, 59, 0.35);
+      filter: brightness(1.03);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 15px rgba(47, 107, 59, 0.25);
+    }
+
+    .btn-small {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 10px rgba(47, 107, 59, 0.25);
     }
 
     .btn-delete {
-      background: linear-gradient(135deg, #e74c3c, #c0392b);
-      padding: 0.5rem 1rem;
-      font-size: 0.9rem;
-      width: auto;
+      background: linear-gradient(135deg, #d64545, #a82727);
+      box-shadow: 0 8px 18px rgba(214, 69, 69, 0.35);
     }
 
     .btn-delete:hover {
-      box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+      box-shadow: 0 10px 22px rgba(214, 69, 69, 0.42);
     }
 
-    /* Mensajes */
+    .btn-secondary {
+      background: transparent;
+      border: 1px dashed #c3d6c3;
+      color: #425842;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: #f3faf3;
+    }
+
+    #msg {
+      margin-top: 0.85rem;
+      min-height: 1.3rem;
+    }
+
     .message {
-      padding: 1rem;
-      border-radius: 12px;
-      margin: 1rem 0;
-      text-align: center;
-      font-weight: 600;
+      padding: 0.6rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .message.success {
-      background: var(--verde-claro);
-      color: var(--verde-oscuro);
-      border: 1px solid var(--verde-medio);
+      background: rgba(46, 204, 113, 0.12);
+      color: #1e7c46;
+      border: 1px solid rgba(46, 204, 113, 0.4);
     }
 
     .message.error {
-      background: #ffeaea;
-      color: #c0392b;
-      border: 1px solid #e74c3c;
+      background: rgba(231, 76, 60, 0.12);
+      color: #a83226;
+      border: 1px solid rgba(231, 76, 60, 0.4);
     }
 
-    /* Estadísticas */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-
-    .stat-card {
-      background: linear-gradient(135deg, var(--verde-claro), var(--marron-claro));
-      padding: 1.5rem;
-      border-radius: 15px;
-      text-align: center;
-      border: 1px solid var(--verde-medio);
-    }
-
-    .stat-number {
-      font-size: 2rem;
-      font-weight: bold;
-      color: var(--verde-oscuro);
-      display: block;
-    }
-
-    .stat-label {
-      color: var(--marron-oscuro);
-      font-size: 0.9rem;
-    }
-
-    /* Loading */
-    .loading {
-      text-align: center;
-      padding: 2rem;
-      color: var(--marron-oscuro);
-    }
-
-    .loading i {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-      color: var(--verde-oscuro);
-    }
-
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-      
-      .header h1 {
-        font-size: 2rem;
-      }
-    }
-
-    @media (max-width: 768px) {
-      body {
-        padding: 1rem;
-      }
-      
-      .stats {
-        grid-template-columns: 1fr;
-      }
-      
-      .row-inputs {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Animaciones */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .fade-in {
-      animation: fadeIn 0.5s ease-out;
-    }
-
-    /* Iconos decorativos */
     .leaf-decoration {
-      position: absolute;
-      width: 100px;
-      height: 100px;
-      opacity: 0.1;
+      position: fixed;
+      font-size: 3rem;
+      opacity: 0.12;
+      color: var(--verde-medio);
+      z-index: -1;
       pointer-events: none;
     }
 
     .leaf-1 {
-      top: 10%;
-      left: 5%;
-      color: var(--verde-oscuro);
+      top: 1rem;
+      left: 1rem;
     }
 
     .leaf-2 {
-      bottom: 10%;
-      right: 5%;
-      color: var(--marron-oscuro);
+      bottom: 1.5rem;
+      right: 1rem;
+      font-size: 3.3rem;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeInUp 0.45s ease forwards;
+    }
+
+    .fade-in.delay-1 {
+      animation-delay: 0.15s;
+    }
+
+    .fade-in.delay-2 {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
+
 <body>
   <!-- Decoraciones -->
   <i class="leaf-decoration leaf-1 fas fa-leaf fa-rotate-180"></i>
@@ -334,26 +406,30 @@
   <div class="container">
     <header class="header fade-in">
       <h1><i class="fas fa-tractor"></i> AgroGest</h1>
-      <p>Gestión inteligente de parcelas agrícolas</p>
+      <p>Gestión sencilla e inteligente de parcelas para pequeños productores</p>
     </header>
 
-    <div class="stats fade-in">
+    <section class="stats fade-in delay-1">
       <div class="stat-card">
+        <span class="stat-label">Parcelas registradas</span>
         <span class="stat-number" id="total-parcelas">0</span>
-        <span class="stat-label">Parcelas Totales</span>
+        <span class="stat-extra">Total de registros en el sistema</span>
       </div>
       <div class="stat-card">
+        <span class="stat-label">Tipos de semilla</span>
         <span class="stat-number" id="semillas-unicas">0</span>
-        <span class="stat-label">Tipos de Semilla</span>
+        <span class="stat-extra">Variedad de cultivos</span>
       </div>
       <div class="stat-card">
+        <span class="stat-label">ID más reciente</span>
         <span class="stat-number" id="parcela-reciente">-</span>
-        <span class="stat-label">Última Parcela</span>
+        <span class="stat-extra">Última parcela creada</span>
       </div>
-    </div>
+    </section>
 
-    <div class="grid">
-      <section class="card fade-in">
+    <section class="grid-main fade-in delay-2">
+      <!-- Tabla de parcelas -->
+      <section class="card">
         <h2><i class="fas fa-list"></i> Listado de Parcelas</h2>
         <div class="table-container">
           <table id="tabla">
@@ -369,8 +445,7 @@
             <tbody>
               <tr>
                 <td colspan="5" class="loading">
-                  <i class="fas fa-spinner fa-spin"></i><br>
-                  Cargando parcelas...
+                  <i class="fas fa-spinner fa-spin"></i> Cargando parcelas...
                 </td>
               </tr>
             </tbody>
@@ -378,204 +453,288 @@
         </div>
       </section>
 
-      <section class="card fade-in">
-        <h2><i class="fas fa-plus-circle"></i> Nueva Parcela</h2>
+      <!-- Formulario de creación / edición -->
+      <section class="card">
+        <h2 id="form-title"><i class="fas fa-plus-circle"></i> Nueva Parcela</h2>
         <form id="fnew">
           <div class="form-group">
             <label for="nombre"><i class="fas fa-tag"></i> Nombre de la Parcela</label>
-            <input type="text" id="nombre" name="nombre" placeholder="Ej: Parcela Norte" required>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej: Parcela Norte" required />
           </div>
 
           <div class="form-group">
             <label for="semilla"><i class="fas fa-seedling"></i> Tipo de Semilla</label>
-            <input type="text" id="semilla" name="semilla" placeholder="Ej: Maíz, Trigo, etc." required>
+            <input type="text" id="semilla" name="semilla" placeholder="Ej: Maíz, Trigo, etc." required />
           </div>
 
           <div class="form-group">
             <label><i class="fas fa-calendar-alt"></i> Fecha de Siembra</label>
             <div class="row-inputs">
-              <input type="number" name="dia" min="1" max="31" placeholder="Día" required>
-              <input type="number" name="mes" min="1" max="12" placeholder="Mes" required>
-              <input type="number" name="anio" min="1900" max="2100" placeholder="Año" required>
+              <input type="number" name="dia" min="1" max="31" placeholder="Día" required />
+              <input type="number" name="mes" min="1" max="12" placeholder="Mes" required />
+              <input type="number" name="anio" min="1900" max="2100" placeholder="Año" required />
             </div>
           </div>
 
-          <button type="submit" class="btn">
-            <i class="fas fa-seedling"></i> Crear Parcela
-          </button>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-top:0.4rem;">
+            <button type="submit" class="btn" id="btn-guardar">
+              <i class="fas fa-seedling"></i> Crear Parcela
+            </button>
+            <button type="button" class="btn btn-secondary btn-small" id="btn-cancelar" style="display:none;">
+              <i class="fas fa-ban"></i> Cancelar edición
+            </button>
+          </div>
         </form>
         <div id="msg"></div>
       </section>
-    </div>
+    </section>
   </div>
 
-<script>
-const API = 'http://127.0.0.1:8080';
+  <script>
+    const API = 'http://127.0.0.1:8080';
 
-// Función para mostrar mensajes
-function mostrarMensaje(texto, esError = false) {
-  const msg = document.getElementById('msg');
-  msg.innerHTML = `<div class="message ${esError ? 'error' : 'success'}">${texto}</div>`;
-  setTimeout(() => msg.innerHTML = '', 4000);
-}
+    // Estado global: si es null estamos creando, si tiene número estamos editando
+    let idParcelaEditando = null;
 
-// Función para actualizar estadísticas
-function actualizarEstadisticas(parcelas) {
-  document.getElementById('total-parcelas').textContent = parcelas.length;
-  
-  // Tipos de semilla únicos
-  const semillasUnicas = new Set(parcelas.map(p => p.semilla));
-  document.getElementById('semillas-unicas').textContent = semillasUnicas.size;
-  
-  // Última parcela (ID más alto)
-  const ultimaParcela = parcelas.length > 0 ? 
-    Math.max(...parcelas.map(p => p.id)) : '-';
-  document.getElementById('parcela-reciente').textContent = ultimaParcela;
-}
-
-// Función para formatear fecha (de AAAA-MM-DD a DD/MM/AAAA)
-function formatearFecha(fechaISO) {
-  const [anio, mes, dia] = fechaISO.split('-');
-  return `${dia}/${mes}/${anio}`;
-}
-
-// Función para listar parcelas
-async function listarParcelas() {
-  try {
-    const res = await fetch(`${API}/parcelas`);
-    if (!res.ok) throw new Error('Error del servidor');
-    const data = await res.json();
-    const tbody = document.querySelector('#tabla tbody');
-    
-    if (data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #666;">No hay parcelas registradas. ¡Crea la primera!</td></tr>';
-      actualizarEstadisticas([]);
-      return;
-    }
-    
-    tbody.innerHTML = '';
-    
-    data.forEach(parcela => {
-      const tr = document.createElement('tr');
-      tr.className = 'fade-in';
-      tr.innerHTML = `
-        <td><strong>#${parcela.id}</strong></td>
-        <td>${parcela.nombre}</td>
-        <td><i class="fas fa-seedling" style="color: var(--verde-oscuro);"></i> ${parcela.semilla}</td>
-        <td>${formatearFecha(parcela.fecha)}</td>
-        <td>
-          <button class="btn btn-delete" data-id="${parcela.id}">
-            <i class="fas fa-trash"></i> Eliminar
-          </button>
-        </td>
+    // Mostrar mensajes
+    function mostrarMensaje(texto, esError = false) {
+      const msg = document.getElementById('msg');
+      msg.innerHTML = `
+        <div class="message ${esError ? 'error' : 'success'}">
+          <i class="fas ${esError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i>
+          <span>${texto}</span>
+        </div>
       `;
-      
-      tr.querySelector('.btn-delete').onclick = async (e) => {
-        const id = e.target.closest('button').dataset.id;
-        if (!confirm(`¿Estás seguro de que quieres eliminar la parcela #${id}?`)) return;
-        
-        try {
-          const res = await fetch(`${API}/parcelas/${id}`, { method: 'DELETE' });
-          if (res.ok) {
-            mostrarMensaje(`✅ Parcela #${id} eliminada correctamente`);
-            await listarParcelas();
-          } else {
-            mostrarMensaje('❌ Error eliminando la parcela', true);
-          }
-        } catch (error) {
-          mostrarMensaje('❌ Error de conexión al servidor', true);
-        }
-      };
-      
-      tbody.appendChild(tr);
-    });
-    
-    actualizarEstadisticas(data);
-    
-  } catch (error) {
-    document.querySelector('#tabla tbody').innerHTML = `
-      <tr>
-        <td colspan="5" style="text-align: center; padding: 2rem; color: #e74c3c;">
-          <i class="fas fa-exclamation-triangle"></i><br>
-          No se pudo conectar con el servidor.<br>
-          <small>Asegúrate de que el servidor esté ejecutándose en http://127.0.0.1:8080</small>
-        </td>
-      </tr>
-    `;
-    mostrarMensaje('❌ Error conectando con el servidor', true);
-  }
-}
-
-// Función para crear parcela
-async function crearParcela(e) {
-  e.preventDefault();
-  const form = e.target;
-  
-  // Validar fecha
-  const dia = parseInt(form.dia.value);
-  const mes = parseInt(form.mes.value);
-  const anio = parseInt(form.anio.value);
-  
-  if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || anio < 1900 || anio > 2100) {
-    mostrarMensaje('❌ Por favor, ingresa una fecha válida', true);
-    return;
-  }
-  
-  // Formatear fecha
-  const fecha = `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-  
-  const payload = {
-    nombre: form.nombre.value.trim(),
-    semilla: form.semilla.value.trim(),
-    fecha: fecha
-  };
-  
-  // Validar campos vacíos
-  if (!payload.nombre || !payload.semilla) {
-    mostrarMensaje('❌ Por favor, completa todos los campos', true);
-    return;
-  }
-  
-  try {
-    const res = await fetch(`${API}/parcelas`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    
-    const resultado = await res.json();
-    
-    if (res.ok) {
-      form.reset();
-      mostrarMensaje(`✅ Parcela creada exitosamente con ID: ${resultado.id}`);
-      await listarParcelas();
-    } else {
-      mostrarMensaje(`❌ Error: ${resultado.error || 'No se pudo crear la parcela'}`, true);
+      setTimeout(() => {
+        msg.innerHTML = '';
+      }, 4000);
     }
-  } catch (error) {
-    mostrarMensaje('❌ Error de conexión con el servidor', true);
-  }
-}
 
-// Event listeners
-document.getElementById('fnew').addEventListener('submit', crearParcela);
+    // Actualizar estadísticas
+    function actualizarEstadisticas(parcelas) {
+      document.getElementById('total-parcelas').textContent = parcelas.length;
 
-// Inicializar
-document.addEventListener('DOMContentLoaded', () => {
-  listarParcelas();
-  
-  // Efectos de hover en tarjetas
-  const cards = document.querySelectorAll('.card');
-  cards.forEach(card => {
-    card.addEventListener('mouseenter', () => {
-      card.style.transform = 'translateY(-5px)';
+      const semillasUnicas = new Set(parcelas.map(p => p.semilla));
+      document.getElementById('semillas-unicas').textContent = semillasUnicas.size;
+
+      const ultimaParcela = parcelas.length > 0
+        ? Math.max(...parcelas.map(p => p.id))
+        : '-';
+      document.getElementById('parcela-reciente').textContent = ultimaParcela;
+    }
+
+    // Formatear fecha AAAA-MM-DD a DD/MM/AAAA
+    function formatearFecha(fechaISO) {
+      if (!fechaISO) return '-';
+      const [anio, mes, dia] = fechaISO.split('-');
+      return `${dia}/${mes}/${anio}`;
+    }
+
+    // Cambiar modo formulario (nuevo / edición)
+    function setModoFormularioEdicion(editar, parcela = null) {
+      const titulo = document.getElementById('form-title');
+      const btnGuardar = document.getElementById('btn-guardar');
+      const btnCancelar = document.getElementById('btn-cancelar');
+      const form = document.getElementById('fnew');
+
+      if (editar && parcela) {
+        idParcelaEditando = parcela.id;
+        titulo.innerHTML = `<i class="fas fa-edit"></i> Editar Parcela #${parcela.id}`;
+        btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Cambios`;
+        btnCancelar.style.display = 'inline-flex';
+
+        // Rellenar campos
+        form.nombre.value = parcela.nombre;
+        form.semilla.value = parcela.semilla;
+
+        if (parcela.fecha) {
+          const [anio, mes, dia] = parcela.fecha.split('-');
+          form.anio.value = anio;
+          form.mes.value = parseInt(mes, 10);
+          form.dia.value = parseInt(dia, 10);
+        }
+      } else {
+        idParcelaEditando = null;
+        titulo.innerHTML = `<i class="fas fa-plus-circle"></i> Nueva Parcela`;
+        btnGuardar.innerHTML = `<i class="fas fa-seedling"></i> Crear Parcela`;
+        btnCancelar.style.display = 'none';
+        form.reset();
+      }
+    }
+
+    // Listar parcelas
+    async function listarParcelas() {
+      try {
+        const res = await fetch(`${API}/parcelas`);
+        if (!res.ok) throw new Error('Error del servidor');
+        const data = await res.json();
+
+        const tbody = document.querySelector('#tabla tbody');
+        if (!Array.isArray(data) || data.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="loading">
+                <i class="fas fa-circle-info"></i> No hay parcelas registradas. ¡Crea la primera!
+              </td>
+            </tr>
+          `;
+          actualizarEstadisticas([]);
+          return;
+        }
+
+        tbody.innerHTML = '';
+
+        data.forEach(parcela => {
+          const tr = document.createElement('tr');
+
+          tr.innerHTML = `
+            <td><strong>#${parcela.id}</strong></td>
+            <td>${parcela.nombre}</td>
+            <td>
+              <span class="tag-semilla">
+                <i class="fas fa-seedling"></i> ${parcela.semilla}
+              </span>
+            </td>
+            <td>${formatearFecha(parcela.fecha)}</td>
+            <td>
+              <button class="btn btn-small" data-accion="editar" data-id="${parcela.id}">
+                <i class="fas fa-edit"></i> Editar
+              </button>
+              <button class="btn btn-small btn-delete" data-accion="eliminar" data-id="${parcela.id}">
+                <i class="fas fa-trash"></i> Eliminar
+              </button>
+            </td>
+          `;
+
+          // Botón editar
+          tr.querySelector('[data-accion="editar"]').addEventListener('click', () => {
+            setModoFormularioEdicion(true, parcela);
+          });
+
+          // Botón eliminar
+          tr.querySelector('[data-accion="eliminar"]').addEventListener('click', async (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (!confirm(`¿Seguro que deseas eliminar la parcela #${id}?`)) return;
+
+            try {
+              const resDel = await fetch(`${API}/parcelas/${id}`, { method: 'DELETE' });
+              const jsonDel = await resDel.json();
+
+              if (resDel.ok && jsonDel.ok) {
+                mostrarMensaje(`Parcela #${id} eliminada correctamente`);
+                if (idParcelaEditando && parseInt(idParcelaEditando) === parseInt(id)) {
+                  setModoFormularioEdicion(false);
+                }
+                await listarParcelas();
+              } else {
+                mostrarMensaje(jsonDel.error || 'Error al eliminar la parcela', true);
+              }
+            } catch (error) {
+              mostrarMensaje('Error de conexión al eliminar la parcela', true);
+            }
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        actualizarEstadisticas(data);
+
+      } catch (error) {
+        const tbody = document.querySelector('#tabla tbody');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="loading" style="color:#e74c3c;">
+              <i class="fas fa-triangle-exclamation"></i> No se pudo conectar con el servidor.<br>
+              <small>Asegúrate de que Flask esté corriendo en http://127.0.0.1:8080</small>
+            </td>
+          </tr>
+        `;
+        mostrarMensaje('Error conectando con el servidor', true);
+      }
+    }
+
+    // Crear o actualizar parcela
+    async function manejarSubmitParcela(e) {
+      e.preventDefault();
+      const form = e.target;
+
+      const dia = parseInt(form.dia.value);
+      const mes = parseInt(form.mes.value);
+      const anio = parseInt(form.anio.value);
+
+      if (
+        Number.isNaN(dia) || Number.isNaN(mes) || Number.isNaN(anio) ||
+        dia < 1 || dia > 31 || mes < 1 || mes > 12 || anio < 1900 || anio > 2100
+      ) {
+        mostrarMensaje('Por favor, ingresa una fecha válida', true);
+        return;
+      }
+
+      const fecha = `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+
+      const payload = {
+        nombre: form.nombre.value.trim(),
+        semilla: form.semilla.value.trim(),
+        fecha: fecha
+      };
+
+      if (!payload.nombre || !payload.semilla) {
+        mostrarMensaje('Por favor, completa todos los campos', true);
+        return;
+      }
+
+      try {
+        let url = `${API}/parcelas`;
+        let method = 'POST';
+        let mensajeOk = 'Parcela creada correctamente';
+
+        if (idParcelaEditando !== null) {
+          url = `${API}/parcelas/${idParcelaEditando}`;
+          method = 'PUT';
+          mensajeOk = `Parcela #${idParcelaEditando} actualizada correctamente`;
+        }
+
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const json = await res.json();
+
+        if (res.ok && json.ok) {
+          if (method === 'POST' && json.id) {
+            mostrarMensaje(`Parcela creada con ID: ${json.id}`);
+          } else {
+            mostrarMensaje(mensajeOk);
+          }
+          setModoFormularioEdicion(false);
+          await listarParcelas();
+        } else {
+          mostrarMensaje(json.error || 'No se pudo guardar la parcela', true);
+        }
+      } catch (error) {
+        mostrarMensaje('Error de conexión al guardar la parcela', true);
+      }
+    }
+
+    // Cancelar edición
+    function cancelarEdicion() {
+      if (idParcelaEditando !== null) {
+        setModoFormularioEdicion(false);
+        mostrarMensaje('Edición cancelada');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      listarParcelas();
+
+      const form = document.getElementById('fnew');
+      form.addEventListener('submit', manejarSubmitParcela);
+
+      const btnCancelar = document.getElementById('btn-cancelar');
+      btnCancelar.addEventListener('click', cancelarEdicion);
     });
-    
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'translateY(0)';
-    });
-  });
-});
-</script>
+  </script>
 </body>
 </html>
